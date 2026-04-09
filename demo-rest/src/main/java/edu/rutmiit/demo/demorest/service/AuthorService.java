@@ -92,9 +92,12 @@ public class AuthorService {
         return updated;
     }
 
-    public void delete(Long id) {
-        findById(id); // Проверяем, что автор существует
+    public AuthorResponse delete(Long id) {
+        AuthorResponse existing = findById(id);
+
         bookService.deleteBooksByAuthorId(id); // Каскадное удаление книг
         storage.authors.remove(id);
+
+        return existing;
     }
 }

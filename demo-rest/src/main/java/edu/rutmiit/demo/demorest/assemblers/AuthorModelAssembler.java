@@ -18,7 +18,9 @@ public class AuthorModelAssembler implements RepresentationModelAssembler<Author
         return EntityModel.of(author,
                 linkTo(methodOn(AuthorController.class).getAuthorById(author.getId())).withSelfRel(),
                 linkTo(methodOn(BookController.class).getAllBooks(author.getId(), null, null, null, 0, 20)).withRel("books"),
-                linkTo(methodOn(AuthorController.class).getAllAuthors(0, 20)).withRel("collection")
+                linkTo(methodOn(AuthorController.class).getAllAuthors(0, 20)).withRel("collection"),
+                linkTo(methodOn(AuthorController.class).updateAuthor(author.getId(), null)).withRel("update"),
+                linkTo(methodOn(AuthorController.class).deleteAuthor(author.getId())).withRel("delete")
         );
     }
 }

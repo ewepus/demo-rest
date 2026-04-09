@@ -75,8 +75,8 @@ public class AuthorController implements AuthorApi {
     }
 
     @Override
-    public void deleteAuthor(Long id) {
-        authorService.delete(id);
+    public EntityModel<AuthorResponse> deleteAuthor(Long id) {
+        return authorModelAssembler.toModel(authorService.delete(id));
     }
 
     @Override
