@@ -51,6 +51,17 @@ public class AuthorController implements AuthorApi {
     }
 
     @Override
+    public PagedModel<EntityModel<AuthorResponse>> searchByName(String query, int page, int size) {
+        PagedResponse<AuthorResponse> paged = authorService.searchByName(query, page, size);
+        Page<AuthorResponse> springPage = new PageImpl<>(
+                paged.content(),
+                PageRequest.of(paged.pageNumber(), paged.pageSize()),
+                paged.totalElements()
+        );
+        return pagedAuthorsAssembler.toModel(springPage, authorModelAssembler);
+    }
+
+    @Override
     public EntityModel<AuthorResponse> getAuthorById(Long id) {
         return authorModelAssembler.toModel(authorService.findById(id));
     }

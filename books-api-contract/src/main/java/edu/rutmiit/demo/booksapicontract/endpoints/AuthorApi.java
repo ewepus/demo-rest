@@ -44,6 +44,23 @@ public interface AuthorApi {
     );
 
     @Operation(
+            summary = "Список авторов по имени",
+            description = "Возвращает постраничный список авторов с HATEOAS-ссылками. "
+                    + "Ссылки prev/next позволяют клиенту навигировать по страницам без знания офсетов.",
+            security = @SecurityRequirement(name = BooksApiContractConfig.SECURITY_SCHEME_BEARER)
+    )
+    @ApiResponse(responseCode = "200", description = "Список авторов по имени")
+    @GetMapping("/search")
+    PagedModel<EntityModel<AuthorResponse>> searchByName(
+            @Parameter(description = "Имя автора", required = true, example = "Лев")
+            @RequestParam(defaultValue = "Лев") String query,
+            @Parameter(description = "Номер страницы (0..N)", example = "0")
+            @RequestParam(defaultValue = "0") int page,
+            @Parameter(description = "Размер страницы", example = "20")
+            @RequestParam(defaultValue = "20") int size
+    );
+
+    @Operation(
             summary = "Получить автора по ID",
             security = @SecurityRequirement(name = BooksApiContractConfig.SECURITY_SCHEME_BEARER)
     )

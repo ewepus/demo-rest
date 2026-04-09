@@ -32,6 +32,21 @@ public class AuthorService {
         return new PagedResponse<>(content, page, size, totalElements, totalPages, page >= totalPages - 1);
     }
 
+    public PagedResponse<AuthorResponse> searchByName(String query, int page, int size) {
+        query = query.toLowerCase();
+        String finalQuery = query;
+        List<AuthorResponse> all = storage.authors.values().stream()
+                .filter(authorResponse -> authorResponse.getFullName().toLowerCase().contains(finalQuery))
+                .sorted(Comparator.comparing(AuthorResponse::getFullName))
+                .toList();
+        int totalElements = all.size();
+        int totalPages = size > 0 ? (int) Math.ceil((double) totalElements / size) : 1;
+        int from = page * size;
+        int to = Math.min(from + size, totalElements);
+        List<AuthorResponse> content = (from >= totalElements) ? List.of() : all.subList(from, to);
+        return new PagedResponse<>(content, page, size, totalElements, totalPages, page >= totalPages - 1);
+    }
+
     public AuthorResponse findById(Long id) {
         return Optional.ofNullable(storage.authors.get(id))
                 .orElseThrow(() -> new ResourceNotFoundException("Author", id));
