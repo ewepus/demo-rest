@@ -73,6 +73,7 @@ public class BookService {
                 .createdAt(LocalDateTime.now())
                 .build();
         storage.books.put(id, book);
+        authorService.recalculateBooksCount(request.authorId());
 
         return book;
     }
@@ -123,7 +124,9 @@ public class BookService {
 
     public void deleteBook(Long id) {
         findBookById(id);
+        AuthorResponse author = findBookById(id).getAuthor();
         storage.books.remove(id);
+        authorService.recalculateBooksCount(author.getId());
     }
 
     public void deleteBooksByAuthorId(Long authorId) {
@@ -132,6 +135,7 @@ public class BookService {
                 .map(BookResponse::getId)
                 .toList();
         toDelete.forEach(storage.books::remove);
+        authorService.recalculateBooksCount(authorId);
     }
 
     private void validateIsbn(String isbn, Long currentBookId) {
@@ -139,6 +143,8 @@ public class BookService {
                 .filter(b -> b.getIsbn().equalsIgnoreCase(isbn))
                 .filter(b -> !b.getId().equals(currentBookId))
                 .findAny()
-                .ifPresent(b -> { throw new IsbnAlreadyExistsException(isbn); });
+                .ifPresent(b -> {
+                    throw new IsbnAlreadyExistsException(isbn);
+                });
     }
 }

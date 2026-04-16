@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.Comparator;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 @Service
@@ -114,5 +115,26 @@ public class AuthorService {
         storage.authors.remove(id);
 
         return existing;
+    }
+
+    public void recalculateBooksCount(Long authorId) {
+        AuthorResponse foundAuthor = findById(authorId);
+
+        int bookCount = storage.books.values().stream()
+                .filter(bookResponse -> Objects.equals(bookResponse.getAuthor().getId(), authorId))
+                .toList().size();
+
+        AuthorResponse updatedAuthor = AuthorResponse.builder()
+                .id(authorId)
+                .firstName(foundAuthor.getFirstName())
+                .lastName(foundAuthor.getLastName())
+                .fullName(foundAuthor.getFullName())
+                .email(foundAuthor.getEmail())
+                .bio(foundAuthor.getBio())
+                .birthDate(foundAuthor.getBirthDate())
+                .nationality(foundAuthor.getNationality())
+                .booksCount(bookCount)
+                .build();
+        storage.authors.put(authorId, updatedAuthor);
     }
 }
